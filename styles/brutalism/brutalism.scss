@@ -1,5 +1,6 @@
 @mixin brutalism-palette {
     .neo-palette-zine,
+    .neo-palette-paper,
     .neo-palette-retroconsole,
     .neo-palette-bumblebee,
     .neo-palette-glitch,
@@ -9,6 +10,7 @@
 }
 @mixin brutalism-palette-x {
     .neo-palette-zine &,
+    .neo-palette-paper &,
     .neo-palette-retroconsole &,
     .neo-palette-bumblebee &,
     .neo-palette-glitch &,
