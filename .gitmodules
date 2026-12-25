@@ -1,0 +1,4 @@
+[submodule "plugin"]
+	path = plugin
+	url = https://github.com/QYLexpired/Neo-Plus.git
+	branch = main

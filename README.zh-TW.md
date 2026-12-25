@@ -1,7 +1,7 @@
 # <span style="font-family: neo;">✦ Neo </span>精心打磨的介面，靈動自由的思維
 - Neo 是專為思源筆記設計的第三方主題，以 Apple（macOS/iOS）設計語言為靈感，營造統一、精緻且賞心悅目的筆記空間
 - Neo 主題大量參考了 [Asri 主題](https://github.com/mustakshif/Asri) 的設計和創意，非常感謝 [mustakshif](https://github.com/mustakshif)，沒有你超強的審美、技術力和令人驚嘆的創意，就不會有 Neo 的出現
-> 重要提醒：必須安裝並啟用主題的配套外掛 [Neo+](siyuan://bazaar/plugins/Neo-Plus/readme)
+> 說明：本版本已將 Neo+ 擴充整合進主題，無需再單獨安裝 Neo+ 外掛；擴展設定項目直接排在思源的「外觀模式」選單下方。
 ## 更新日誌
 完整更新紀錄可於 [CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md) 查看
 ### <span style="font-family: neo;">1.8.9</span>
@@ -14,9 +14,23 @@
 - 重新設計部分紋理，移除部分舊紋理並加入新紋理
 - 改善多項介面細節
 ## 說明
-- 主題的部分樣式和功能無法僅透過 CSS 實現，因此必須安裝並啟用主題的配套外掛：[Neo+](https://github.com/QYLexpired/Neo-Plus)（點擊[此處](siyuan://bazaar/plugins/Neo-Plus/readme)前往 Neo+ 市集頁面）
-- Neo 主題和 Neo+ 外掛均不會對文件資料進行任何修改，可隨時啟用或停用，不存在遷移負擔
+- 主題的部分樣式和功能無法僅透過 CSS 實現，因此整合了 [Neo+](https://github.com/QYLexpired/Neo-Plus) 擴充。點擊思源頂欄的「外觀模式」，Neo+ 擴展設定的各項入口會直接附加在「明亮 / 暗黑 / 跟隨系統」下方（不再包一層父選單）；若同時啟用了獨立的 Neo+ 外掛，請停用其中一份，避免功能重複生效。
+- Neo 主題與整合的擴充均不會對文件資料進行任何修改，可隨時啟用或停用，不存在遷移負擔
 - 使用過程中有任何問題或建議，可透過 [Neo 主題介紹及回饋討論串](https://ld246.com/article/1783158376401) 或 [GitHub](https://github.com/QYLexpired/Neo/issues) 提出回饋
+## 擴展設定與本地建置
+- `plugin/` 以 Git 子模組固定上游 [Neo-Plus](https://github.com/QYLexpired/Neo-Plus) 的版本；主題端的相容適配與選單注入程式碼位於 `integration/`，不修改外掛原始碼，因此主題和外掛仍可分別同步上游。
+- 首次安裝相依套件與建置（需要 Node.js、npm 與 Git）：
+  ```bash
+  git submodule update --init --recursive
+  npm install
+  npm --prefix plugin install
+  npm run package   # 建置 theme.css、plugin/index.js、theme.js，並產生 package.zip
+  ```
+- 只建置不打包用 `npm run build`；只改主題樣式用 `npm run build:theme`。
+- 建置 `theme.js` 後，可執行 `npm run test:integration`，透過 jsdom 快速驗證外掛初始化、原生外觀模式選單中的擴展設定項目，以及卸載清理是否正常。
+- 同步主題上游：`git pull --ff-only`，接著視需要執行 `git submodule update --init --recursive` 以採用主題固定的外掛版本。
+- 同步外掛上游：`npm run update:plugin`（將 `plugin/` 子模組更新到其上游追蹤分支的最新提交並重新建置；新複製後的游離 HEAD 狀態也可直接使用）。也可以進入 `plugin/` 自行拉取後執行 `npm run build:integration`。如果 `plugin/` 有未提交改動，請先提交或暫存；同步後如更新了外掛版本，請在主題倉提交子模組指標以便他人重現。
+- 思源會在已選主題的安裝目錄存在 `theme.js` 時自動載入主題腳本，無需在 `theme.json` 中宣告或手動修改設定。若在思源執行期間新增或刪除 `theme.js`，請重新啟動思源（或重新套用外觀主題）讓核心重新偵測。`theme.js` 屬於本地建置產物，不納入版本控制，但 `npm run package` 產生的 `package.zip` 會包含它。
 ## 贊助我
 Neo 主題完全免費，如果喜歡這個主題，歡迎在 [GitHub](https://github.com/QYLexpired/Neo) 幫我按顆星星，也可以[請我喝杯咖啡](https://icnmjy02sv9g.feishu.cn/wiki/FekNwrtB7ia1WckYelRckwzZnig?from=from_copylink)
 ## 特性

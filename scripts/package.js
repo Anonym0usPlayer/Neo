@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const files = [
   'theme.css',
+  'theme.js',
   'theme.json',
   'README.md',
   'README.zh-CN.md',

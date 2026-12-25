@@ -5,6 +5,7 @@
 ._*
 # Node
 node_modules/
+theme.js
 package-lock.json
 package.zip
 npm-debug.log*

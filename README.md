@@ -1,7 +1,7 @@
 # <span style="font-family: neo;">✦ Neo: A Refined Interface for Free-Flowing Ideas</span>
 - Neo is a third-party theme for SiYuan Notes inspired by Apple's macOS and iOS design language. It brings a cohesive, polished look to your workspace.
 - Neo owes much of its design and ideas to the [Asri theme](https://github.com/mustakshif/Asri). Thank you, [mustakshif](https://github.com/mustakshif) — your eye for design, technical skill, and creativity made Neo possible.
-> **Requires the [Neo+](siyuan://bazaar/plugins/Neo-Plus/readme) companion plugin.** Make sure it's installed and enabled before you start.
+> **Neo+ extension settings are built into this theme.** No separate Neo+ plugin installation is required; the Neo+ extension items appear directly at the bottom of SiYuan's appearance-mode menu.
 ## <span style="font-family: neo;">Changelog</span>
 See the [CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md) for the full update history.
 ### <span style="font-family: neo;">1.8.9</span>
@@ -14,9 +14,23 @@ See the [CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md) fo
 - Redesigned some textures, removed others, and added new ones
 - Refined numerous interface details
 ## <span style="font-family: neo;">Notes</span>
-- [Neo+](https://github.com/QYLexpired/Neo-Plus) is required because some of Neo's features cannot be implemented with CSS alone. Install and enable the plugin before using the theme ([open its Bazaar page](siyuan://bazaar/plugins/Neo-Plus/readme)).
-- Neither the Neo theme nor the Neo+ plugin modifies document data. You can enable or disable them at any time without any migration.
+- [Neo+](https://github.com/QYLexpired/Neo-Plus) extension settings cover features that cannot be implemented with CSS alone. Open the appearance-mode menu in SiYuan's top bar; the Neo+ settings are appended directly below the built-in light/dark/system options, without an extra parent menu. If the standalone Neo+ plugin is also enabled, disable one copy to avoid applying the same features twice.
+- Neither the Neo theme nor the integrated extension modifies document data. You can enable or disable them at any time without any migration.
 - Have a question or suggestion? Post in the [Neo theme discussion thread](https://ld246.com/article/1783158376401) or open an issue on [GitHub](https://github.com/QYLexpired/Neo/issues)
+## Extension Settings and Local Builds
+- `plugin/` is a Git submodule pinned to upstream [Neo-Plus](https://github.com/QYLexpired/Neo-Plus), while the theme-side adapter and menu injection live in `integration/`. Plugin source files are left untouched, so both repositories can continue to follow their own upstream branches.
+- First-time dependency setup and build (requires Node.js, npm, and Git):
+  ```bash
+  git submodule update --init --recursive
+  npm install
+  npm --prefix plugin install
+  npm run package   # builds theme.css, plugin/index.js, theme.js, then package.zip
+  ```
+- Use `npm run build` to build without packaging, or `npm run build:theme` for theme-only style changes.
+- After building `theme.js`, run `npm run test:integration` to smoke-test plugin initialization, the extension-settings items in the native appearance-mode menu, and cleanup using jsdom.
+- Update the theme upstream with `git pull --ff-only`, then run `git submodule update --init --recursive` if needed to use the plugin revision pinned by the theme.
+- Update the plugin upstream with `npm run update:plugin` (updates the `plugin/` submodule to the latest commit of its tracked upstream branch and rebuilds; this also works when the submodule is in detached HEAD state after a fresh clone). You can also pull inside `plugin/` yourself and then run `npm run build:integration`. If `plugin/` has uncommitted modifications, commit or stash them first. If the plugin revision changes, commit the updated submodule pointer in the theme repository so others can reproduce it.
+- SiYuan loads a theme's `theme.js` automatically when the file exists in the selected theme's installed directory; no `theme.json` declaration or manual config edit is needed. If you add or remove `theme.js` while SiYuan is running, restart SiYuan (or re-apply the appearance theme) so the kernel re-detects it. `theme.js` is a local build artifact and is not tracked, while the `package.zip` produced by `npm run package` includes it.
 ## <span style="font-family: neo;">Support Me</span>
 Neo is free to use. If you enjoy it, consider starring the project on [GitHub](https://github.com/QYLexpired/Neo) or [buying me a coffee](https://icnmjy02sv9g.feishu.cn/wiki/FekNwrtB7ia1WckYelRckwzZnig?from=from_copylink)
 ## <span style="font-family: neo;">Features</span>
