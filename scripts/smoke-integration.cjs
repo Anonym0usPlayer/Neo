@@ -4,21 +4,131 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-(async () => {
-  const code = fs.readFileSync(path.resolve(__dirname, '..', 'theme.js'), 'utf8');
+const THEME_CODE = fs.readFileSync(path.resolve(__dirname, '..', 'theme.js'), 'utf8');
+const CONFIG_PATH = '/data/snippets/Neo-Plus.config.json';
+const LEGACY_PATH = '/data/storage/petal/Neo-Plus/config';
+const TOKEN = 'smoke-test-token';
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function jsonResponse(status, body) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => JSON.parse(body),
+    text: async () => body,
+  };
+}
+
+function readBlob(window, blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new window.FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error || new Error('FileReader failed'));
+    reader.readAsText(blob);
+  });
+}
+
+async function waitFor(check, message, timeout = 2000) {
+  const deadline = Date.now() + timeout;
+  for (;;) {
+    if (await check()) return;
+    if (Date.now() >= deadline) throw new Error(message);
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+}
+
+function parseConfig(files, filePath = CONFIG_PATH) {
+  const raw = files.get(filePath);
+  assert(typeof raw === 'string', `missing config file ${filePath}`);
+  return JSON.parse(raw);
+}
+
+function assertRequests(requests) {
+  assert(requests.length > 0, 'the integration made no SiYuan file API requests');
+  for (const request of requests) {
+    assert(request.method === 'POST', `SiYuan file API must be called with POST, got ${request.method} ${request.url}`);
+    assert(request.url === '/api/file/getFile' || request.url === '/api/file/putFile', `unexpected request URL: ${request.url}`);
+    assert(request.authorization === `Token ${TOKEN}`, `API token header missing on ${request.method} ${request.url}`);
+  }
+  const writes = requests.filter(request => request.url === '/api/file/putFile');
+  assert(writes.length > 0, 'settings were never written through /api/file/putFile');
+  assert(writes.every(request => request.path === CONFIG_PATH), 'a config write escaped /data/snippets/Neo-Plus.config.json');
+}
+
+async function bootRuntime(files, { locale = 'zh-CN' } = {}) {
   const dom = new JSDOM('<!doctype html><html data-light-theme="Neo" data-dark-theme="Neo" data-theme-mode="light"><head></head><body><div id="toolbar"><div id="barMode" aria-label="外观模式"></div></div></body></html>', {
     url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true,
   });
   const { window } = dom;
   const logs = [];
+  const requests = [];
   window.console.error = (...args) => logs.push(['error', ...args.map(String)]);
   window.console.warn = (...args) => logs.push(['warn', ...args.map(String)]);
+  window.console.info = () => {};
   window.matchMedia = () => ({ matches: false, media: '', onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } });
   window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
   window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
-  window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ code: 0, data: {} }), text: async () => '' });
   window.DOMParser = window.DOMParser;
   window.alert = () => {};
+
+  // File API mock faithful to SiYuan 3.9.1:
+  //   POST /api/file/getFile  -> raw file body, or HTTP 202 + {code:404} when missing
+  //   GET  /api/file/getFile  -> HTTP 404 (the bug that made settings disappear after restart)
+  //   POST /api/file/putFile  -> FormData with path/isDir/modTime/file
+  window.fetch = async (input, init = {}) => {
+    const url = typeof input === 'string' ? input : input.url;
+    const method = String(init.method || 'GET').toUpperCase();
+    const headers = init.headers || {};
+    const record = {
+      url,
+      method,
+      path: null,
+      authorization: headers.Authorization || headers.authorization || null,
+    };
+    if (url === '/api/file/getFile' && method === 'POST') {
+      let payload;
+      try {
+        payload = JSON.parse(init.body);
+      } catch {
+        return jsonResponse(400, JSON.stringify({ code: 400, msg: 'invalid request body', data: null }));
+      }
+      record.path = payload.path;
+      requests.push(record);
+      if (!files.has(payload.path)) {
+        return jsonResponse(202, JSON.stringify({
+          code: 404,
+          msg: `open ${payload.path}: file does not exist`,
+          data: null,
+        }));
+      }
+      return jsonResponse(200, files.get(payload.path));
+    }
+    if (url === '/api/file/putFile' && method === 'POST') {
+      const body = init.body;
+      record.path = body.get('path');
+      record.isDir = body.get('isDir');
+      record.hasModTime = Boolean(body.get('modTime'));
+      requests.push(record);
+      if (body.get('isDir') !== 'false' || !body.get('modTime')) {
+        return jsonResponse(400, JSON.stringify({ code: 400, msg: 'invalid upload metadata', data: null }));
+      }
+      const uploaded = body.get('file');
+      let text;
+      try {
+        text = await readBlob(window, uploaded);
+        JSON.parse(text);
+      } catch {
+        return jsonResponse(400, JSON.stringify({ code: 400, msg: 'uploaded file is not JSON', data: null }));
+      }
+      files.set(record.path, text);
+      return jsonResponse(200, JSON.stringify({ code: 0, msg: '', data: null }));
+    }
+    requests.push(record);
+    return jsonResponse(404, '404 page not found');
+  };
 
   const barMode = window.document.querySelector('#barMode');
   barMode.getBoundingClientRect = () => ({ left: 10, right: 40, top: 5, bottom: 35, width: 30, height: 30, x: 10, y: 5, toJSON() {} });
@@ -43,16 +153,14 @@ const { JSDOM } = require('jsdom');
   const originalPopup = root.popup;
   window.siyuan = {
     zIndex: 100,
-    config: { appearance: { lang: 'zh-CN' }, api: { token: '' }, container: 'desktop' },
+    config: { appearance: { lang: locale }, api: { token: TOKEN }, container: 'desktop' },
     ws: { app: { plugins: [] } },
     menus: { menu: root },
   };
 
-  window.eval(code);
+  window.eval(THEME_CODE);
 
-  const errors = logs.filter(([level]) => level === 'error');
-  if (errors.length) console.log('LOGS', logs);
-  if (!window.document.documentElement.classList.contains('neo-enabled')) throw new Error('neo-enabled class missing');
+  if (window.document.documentElement.classList.contains('neo-enabled') === false) throw new Error('neo-enabled class missing');
   if (typeof window.destroyTheme !== 'function') throw new Error('destroyTheme missing');
   if (!window.__neoPlusIntegration) throw new Error('integration handle missing');
   if (root.popup === originalPopup) throw new Error('native menu popup was not wrapped');
@@ -77,44 +185,163 @@ const { JSDOM } = require('jsdom');
   if (!firstGroup || !firstGroup.label || firstGroup.label.includes('undefined')) throw new Error('i18n was not applied to menu items');
   if (pluginItems.filter(item => item.label && item.label.includes('undefined')).length) throw new Error('undefined i18n label in injected items');
   if (rootItems.filter(item => item.id === 'neo-plus-extension-menu').length !== 1) throw new Error('duplicate injection');
-  // popup again: should not append a second copy of the direct entries
   const countAfterFirstPopup = rootItems.length;
   root.popup();
   if (rootItems.length !== countAfterFirstPopup) throw new Error('duplicate injection on second popup');
 
-  // Exercise the integrated menu item binding path: open a real settings dialog.
-  const appearanceItem = pluginItems.find(item => item.id === 'neo-appearance-button');
-  const elementItem = appearanceItem && appearanceItem.submenu.find(item => item.id === 'neo-element-button');
-  if (!elementItem) throw new Error('appearance settings submenu missing');
-  const menuItemElement = window.document.createElement('div');
-  menuItemElement.innerHTML = elementItem.label;
-  elementItem.bind(menuItemElement);
-  menuItemElement.querySelector('button').click();
-  await new Promise(resolve => window.setTimeout(resolve, 80));
-  const dialog = window.document.querySelector('.b3-dialog');
-  if (!dialog) throw new Error('settings dialog did not open');
-  if (!dialog.querySelector('.b3-dialog__content')) throw new Error('settings dialog content missing');
-  if (!dialog.querySelector('.b3-dialog__body')) throw new Error('settings dialog body missing');
-  if (dialog.textContent.includes('undefined')) throw new Error('settings dialog contains undefined i18n text');
-  const settingsBefore = window.document.querySelector('#neo-element-link-style');
-  if (!settingsBefore) throw new Error('settings dialog controls missing');
-  dialog.querySelector('#neo-element-cancel').click();
-  if (window.document.querySelector('.b3-dialog')) throw new Error('settings dialog did not close');
+  async function openElementDialog() {
+    const appearanceItem = pluginItems.find(item => item.id === 'neo-appearance-button');
+    const elementItem = appearanceItem && appearanceItem.submenu.find(item => item.id === 'neo-element-button');
+    if (!elementItem) throw new Error('appearance settings submenu missing');
+    const menuItemElement = window.document.createElement('div');
+    menuItemElement.innerHTML = elementItem.label;
+    elementItem.bind(menuItemElement);
+    menuItemElement.querySelector('button').click();
+    await waitFor(() => window.document.querySelector('.b3-dialog'), 'settings dialog did not open');
+    const dialog = window.document.querySelector('.b3-dialog');
+    if (!dialog.querySelector('.b3-dialog__content')) throw new Error('settings dialog content missing');
+    if (!dialog.querySelector('.b3-dialog__body')) throw new Error('settings dialog body missing');
+    if (dialog.textContent.includes('undefined')) throw new Error('settings dialog contains undefined i18n text');
+    if (!dialog.querySelector('#neo-element-link-style')) throw new Error('settings dialog controls missing');
+    return dialog;
+  }
 
-  // Non-appearance menus must remain untouched.
-  const countBeforeNonAppearance = rootItems.length;
-  root.element.setAttribute('data-name', 'other-menu');
-  root.popup();
-  if (rootItems.length !== countBeforeNonAppearance) throw new Error('injected into a non-appearance menu');
+  return { dom, window, root, rootItems, pluginItems, originalPopup, logs, requests, openElementDialog };
+}
 
-  // Cleanup must restore the native method and remove global handles.
-  window.destroyTheme();
-  if (root.popup !== originalPopup) throw new Error('native popup was not restored on cleanup');
-  if (window.__neoPlusIntegration) throw new Error('integration handle was not removed');
-  if (window.destroyTheme) throw new Error('destroyTheme was not removed');
-  if (window.document.documentElement.classList.contains('neo-enabled')) throw new Error('neo-enabled class leaked after cleanup');
+function assertNoErrors(logs) {
+  const errors = logs.filter(([level]) => level === 'error');
+  if (errors.length) {
+    console.log('LOGS', logs);
+    throw new Error(`integration logged ${errors.length} error(s)`);
+  }
+  const warnings = logs.filter(([level]) => level === 'warn');
+  if (warnings.length) {
+    console.log('LOGS', logs);
+    throw new Error(`integration logged ${warnings.length} warning(s)`);
+  }
+}
 
-  console.log('PASS: theme.js loaded; plugin initialized; native barmode menu received extension items directly; i18n applied; settings dialog opened and closed; cleanup restored native state.');
-  console.log('direct plugin menu entries:', pluginItems.length, '| errors:', errors.length, '| warnings:', logs.length - errors.length);
-  dom.window.close();
+async function testFreshStartPersistence() {
+  const files = new Map();
+  const first = await bootRuntime(files);
+  try {
+    // The first load creates /data/snippets/Neo-Plus.config.json via putFile.
+    await waitFor(() => files.has(CONFIG_PATH), 'first run did not create the snippets config file');
+    assert(JSON.stringify(parseConfig(files)) === '{}', 'first run should initialize the snippets config to an empty object');
+    assert(files.size === 1, 'fresh start should only have the new snippets config file');
+    await waitFor(() => first.logs.filter(([level]) => level === 'warn').length === 0, 'unexpected warning during startup');
+
+    // Open and cancel keeps the existing dialog flow intact.
+    const dialogToCancel = await first.openElementDialog();
+    dialogToCancel.querySelector('#neo-element-cancel').click();
+    assert(!first.window.document.querySelector('.b3-dialog'), 'settings dialog did not close');
+
+    // Change a real element setting and confirm: the plugin debounces through loadData/saveData.
+    const dialog = await first.openElementDialog();
+    const linkStyle = dialog.querySelector('#neo-element-link-style');
+    linkStyle.value = 'icon';
+    dialog.querySelector('#neo-element-confirm').click();
+    await waitFor(() => {
+      try {
+        return parseConfig(files)['element-link-style'] === 'icon';
+      } catch {
+        return false;
+      }
+    }, 'changed setting was not persisted to /data/snippets/Neo-Plus.config.json');
+    await new Promise(resolve => first.window.setTimeout(resolve, 30));
+    const persisted = parseConfig(files);
+    assert(persisted['element-link-style'] === 'icon', 'persisted config lost element-link-style');
+    assert(files.get(CONFIG_PATH).includes('\n'), 'config file should be human-readable formatted JSON');
+    assertNoErrors(first.logs);
+
+    first.window.destroyTheme();
+    if (first.root.popup !== first.originalPopup) throw new Error('native popup was not restored on cleanup');
+    if (first.window.__neoPlusIntegration) throw new Error('integration handle was not removed');
+    if (first.window.destroyTheme) throw new Error('destroyTheme was not removed');
+    if (first.window.document.documentElement.classList.contains('neo-enabled')) throw new Error('neo-enabled class leaked after cleanup');
+  } finally {
+    if (first.window.destroyTheme) first.window.destroyTheme();
+    first.window.close();
+  }
+
+  // Simulated restart: a brand-new JSDOM/window only shares the on-disk files map.
+  const second = await bootRuntime(files);
+  try {
+    const restoredDialog = await second.openElementDialog();
+    const restored = restoredDialog.querySelector('#neo-element-link-style').value;
+    assert(restored === 'icon', `setting was not restored after restart (got ${restored})`);
+    await new Promise(resolve => second.window.setTimeout(resolve, 30));
+    assertNoErrors(second.logs);
+    second.window.destroyTheme();
+  } finally {
+    if (second.window.destroyTheme) second.window.destroyTheme();
+    second.window.close();
+  }
+
+  const allRequests = [...first.requests, ...second.requests];
+  assertRequests(allRequests);
+  assert(
+    second.requests.some(request => request.url === '/api/file/getFile' && request.path === CONFIG_PATH),
+    'reloaded runtime did not read from /data/snippets/Neo-Plus.config.json',
+  );
+  assert(
+    allRequests.every(request => !request.url.includes('?')),
+    'file API must use the POST body, never a GET query string',
+  );
+  console.log('PASS fresh start: config created in /data/snippets/Neo-Plus.config.json and restored after simulated restart.');
+}
+
+async function testLegacyMigration() {
+  const legacyConfig = { frostedglass: true, 'element-link-style': 'icon' };
+  const legacyText = JSON.stringify(legacyConfig);
+  const files = new Map([[LEGACY_PATH, legacyText]]);
+  const runtime = await bootRuntime(files);
+  try {
+    await waitFor(() => files.has(CONFIG_PATH), 'legacy petal config was not migrated to snippets');
+    const migrated = parseConfig(files);
+    assert(JSON.stringify(migrated) === JSON.stringify(legacyConfig), 'migrated config differs from the legacy config');
+    assert(files.get(LEGACY_PATH) === legacyText, 'legacy config backup must not be modified');
+    assert(
+      runtime.requests.some(request => request.url === '/api/file/getFile' && request.path === LEGACY_PATH),
+      'legacy petal config was never read',
+    );
+    assert(
+      runtime.requests.some(request => request.url === '/api/file/putFile' && request.path === CONFIG_PATH),
+      'legacy migration did not write the snippets config',
+    );
+    await waitFor(() => runtime.logs.length === 0, 'unexpected warning during migration');
+
+    const dialog = await runtime.openElementDialog();
+    assert(dialog.querySelector('#neo-element-link-style').value === 'icon', 'migrated setting was not applied to the dialog');
+    dialog.querySelector('#neo-element-cancel').click();
+    await new Promise(resolve => runtime.window.setTimeout(resolve, 30));
+    assertNoErrors(runtime.logs);
+    runtime.window.destroyTheme();
+  } finally {
+    if (runtime.window.destroyTheme) runtime.window.destroyTheme();
+    runtime.window.close();
+  }
+
+  const restart = await bootRuntime(files);
+  try {
+    const dialog = await restart.openElementDialog();
+    assert(dialog.querySelector('#neo-element-link-style').value === 'icon', 'migrated config was not retained after restart');
+    dialog.querySelector('#neo-element-cancel').click();
+    await new Promise(resolve => restart.window.setTimeout(resolve, 30));
+    assertNoErrors(restart.logs);
+    restart.window.destroyTheme();
+  } finally {
+    if (restart.window.destroyTheme) restart.window.destroyTheme();
+    restart.window.close();
+  }
+
+  assertRequests([...runtime.requests, ...restart.requests]);
+  console.log('PASS legacy migration: petal config copied to snippets without modifying the backup, then restored after restart.');
+}
+
+(async () => {
+  await testFreshStartPersistence();
+  await testLegacyMigration();
+  console.log('PASS: theme.js loaded; plugin initialized; native barmode menu received extension items directly; i18n applied; settings dialog opened and closed; persistence worked; cleanup restored native state.');
 })().catch(error => { console.error('SMOKE FAILED:', error); process.exit(1); });

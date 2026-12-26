@@ -19,6 +19,7 @@
 - 使用過程中有任何問題或建議，可透過 [Neo 主題介紹及回饋討論串](https://ld246.com/article/1783158376401) 或 [GitHub](https://github.com/QYLexpired/Neo/issues) 提出回饋
 ## 擴展設定與本地建置
 - `plugin/` 以 Git 子模組固定上游 [Neo-Plus](https://github.com/QYLexpired/Neo-Plus) 的版本；主題端的相容適配與選單注入程式碼位於 `integration/`，不修改外掛原始碼，因此主題和外掛仍可分別同步上游。
+- 擴展設定以格式化 JSON 儲存在工作空間的 `data/snippets/Neo-Plus.config.json`，可直接備份或手動編輯。首次讀取時若該檔案不存在，會自動遷移舊版 `data/storage/petal/Neo-Plus/config` 的設定，並保留舊檔案作為備份。
 - 首次安裝相依套件與建置（需要 Node.js、npm 與 Git）：
   ```bash
   git submodule update --init --recursive
@@ -27,7 +28,7 @@
   npm run package   # 建置 theme.css、plugin/index.js、theme.js，並產生 package.zip
   ```
 - 只建置不打包用 `npm run build`；只改主題樣式用 `npm run build:theme`。
-- 建置 `theme.js` 後，可執行 `npm run test:integration`，透過 jsdom 快速驗證外掛初始化、原生外觀模式選單中的擴展設定項目，以及卸載清理是否正常。
+- 建置 `theme.js` 後，可執行 `npm run test:integration`，透過 jsdom 快速驗證外掛初始化、原生外觀模式選單中的擴展設定項目、設定持久化與重啟恢復、舊設定遷移，以及卸載清理是否正常。
 - 同步主題上游：`git pull --ff-only`，接著視需要執行 `git submodule update --init --recursive` 以採用主題固定的外掛版本。
 - 同步外掛上游：`npm run update:plugin`（將 `plugin/` 子模組更新到其上游追蹤分支的最新提交並重新建置；新複製後的游離 HEAD 狀態也可直接使用）。也可以進入 `plugin/` 自行拉取後執行 `npm run build:integration`。如果 `plugin/` 有未提交改動，請先提交或暫存；同步後如更新了外掛版本，請在主題倉提交子模組指標以便他人重現。
 - 思源會在已選主題的安裝目錄存在 `theme.js` 時自動載入主題腳本，無需在 `theme.json` 中宣告或手動修改設定。若在思源執行期間新增或刪除 `theme.js`，請重新啟動思源（或重新套用外觀主題）讓核心重新偵測。`theme.js` 屬於本地建置產物，不納入版本控制，但 `npm run package` 產生的 `package.zip` 會包含它。

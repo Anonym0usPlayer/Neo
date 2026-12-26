@@ -10,6 +10,7 @@ type MenuPosition = { x: number; y: number; h?: number; isLeft?: boolean };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PLUGIN_NAME = 'Neo-Plus';
+const SNIPPETS_DIR = '/data/snippets';
 
 function getSiyuan(): any {
   return (window as any).siyuan ?? {};
@@ -18,6 +19,60 @@ function getSiyuan(): any {
 function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
   const token = getSiyuan().config?.api?.token;
   return token ? { Authorization: `Token ${token}`, ...extra } : extra;
+}
+
+function isDataApiResponse(value: unknown): value is { code: number; msg: string; data?: unknown } {
+  return Boolean(value)
+    && typeof value === 'object'
+    && !Array.isArray(value)
+    && typeof (value as any).code === 'number'
+    && typeof (value as any).msg === 'string';
+}
+
+/**
+ * Neo+ data lives under /data/snippets so users can inspect, back up and edit
+ * it like any other SiYuan snippet. Keep the historical petal path only as a
+ * read-once migration source.
+ */
+function snippetDataPath(pluginName: string, key: string): string {
+  const safeKey = key.replace(/[^A-Za-z0-9._-]/g, '_') || 'data';
+  const filename = key === 'config'
+    ? `${pluginName}.config.json`
+    : `${pluginName}.${safeKey}.json`;
+  return `${SNIPPETS_DIR}/${filename}`;
+}
+
+function legacyDataPath(pluginName: string, key: string): string {
+  return `/data/storage/petal/${pluginName}/${key}`;
+}
+
+async function readJsonFile(path: string): Promise<{ found: boolean; value: unknown }> {
+  const response = await fetch('/api/file/getFile', {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ path }),
+  });
+  // SiYuan answers a missing file with HTTP 202 + {code:404}; an HTTP 404 is
+  // also treated as "missing" for compatibility with older server builds.
+  if (response.status === 404) return { found: false, value: null };
+  if (!response.ok) throw new Error(`Neo+ loadData failed: ${response.status}`);
+  const text = await response.text();
+  if (!text.trim()) return { found: false, value: null };
+  let data: any;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('Neo+ loadData returned invalid JSON');
+  }
+  if (isDataApiResponse(data)) {
+    if (data.code === 404) return { found: false, value: null };
+    if (data.code !== 0) throw new Error(data.msg || `Neo+ loadData failed: ${data.code}`);
+    const keys = Object.keys(data);
+    if ('data' in data && keys.every(key => key === 'code' || key === 'msg' || key === 'data')) {
+      return { found: true, value: data.data };
+    }
+  }
+  return { found: true, value: data };
 }
 
 function nextZIndex(): number {
@@ -319,44 +374,65 @@ export class Plugin {
   onunload(): void {}
 
   async loadData<T = any>(key: string): Promise<T | null> {
-    const path = `/data/storage/petal/${this.name}/${key}`;
-    const response = await fetch(`/api/file/getFile?path=${encodeURIComponent(path)}`, {
-      method: 'GET',
-      headers: authHeaders(),
-    });
-    if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`Neo+ loadData failed: ${response.status}`);
-    const text = await response.text();
-    if (!text) return null;
-    let data: any;
+    const current = await readJsonFile(snippetDataPath(this.name, key));
+    if (current.found) return current.value as T;
+
+    let legacy: { found: boolean; value: unknown } = { found: false, value: null };
     try {
-      data = JSON.parse(text);
-    } catch {
-      throw new Error('Neo+ loadData returned invalid JSON');
+      legacy = await readJsonFile(legacyDataPath(this.name, key));
+    } catch (error) {
+      console.warn(`[Neo+] Failed to read legacy data "${key}"; continuing with defaults:`, error);
     }
-    if (data && typeof data === 'object' && typeof data.code === 'number' && typeof data.msg === 'string') {
-      if (data.code === 404) return null;
-      throw new Error(data.msg || `Neo+ loadData failed: ${data.code}`);
+    if (legacy.found) {
+      try {
+        await this.writeDataValue(key, legacy.value);
+        console.info(`[Neo+] Migrated "${key}" from the legacy petal store to ${snippetDataPath(this.name, key)}`);
+      } catch (error) {
+        // The legacy value is still returned, so a failed migration never
+        // loses the user's settings; the next load will retry the copy.
+        console.warn(`[Neo+] Failed to migrate legacy data "${key}"; keeping the legacy copy:`, error);
+      }
+      return legacy.value as T;
     }
-    return data as T;
+
+    // Mirror Savor: create a clean, editable JSON file on first use. The write
+    // is awaited before the load resolves, so a following save cannot race it.
+    await this.writeDataValue(key, {});
+    return null;
   }
 
   async saveData(key: string, value: any): Promise<void> {
-    const path = `/data/storage/petal/${this.name}/${key}`;
+    await this.writeDataValue(key, value);
+  }
+
+  private async writeDataValue(key: string, value: any): Promise<void> {
+    const path = snippetDataPath(this.name, key);
+    const filename = path.slice(path.lastIndexOf('/') + 1);
+    const serialized = JSON.stringify(value, null, 4);
+    if (serialized === undefined) throw new Error('Neo+ saveData received a non-JSON value');
     const formData = new FormData();
     formData.append('path', path);
     formData.append('isDir', 'false');
-    formData.append('file', new Blob([JSON.stringify(value)], { type: 'application/json' }), key);
+    formData.append('modTime', String(Date.now()));
+    formData.append('file', new Blob([`${serialized}\n`], { type: 'application/json' }), filename);
     const response = await fetch('/api/file/putFile', {
       method: 'POST',
       headers: authHeaders(),
       body: formData,
     });
-    let result: any = null;
+    let text = '';
     try {
-      result = await response.json();
+      text = await response.text();
     } catch {
-      // Fall through to the HTTP status check.
+      // Some mocks/older responses only expose a status; the check below still applies.
+    }
+    let result: any = null;
+    if (text) {
+      try {
+        result = JSON.parse(text);
+      } catch {
+        // Non-JSON success bodies are fine; rely on the HTTP status.
+      }
     }
     if (!response.ok || (result && typeof result.code === 'number' && result.code !== 0)) {
       throw new Error(result?.msg || `Neo+ saveData failed: ${response.status}`);

@@ -19,6 +19,7 @@ See the [CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md) fo
 - Have a question or suggestion? Post in the [Neo theme discussion thread](https://ld246.com/article/1783158376401) or open an issue on [GitHub](https://github.com/QYLexpired/Neo/issues)
 ## Extension Settings and Local Builds
 - `plugin/` is a Git submodule pinned to upstream [Neo-Plus](https://github.com/QYLexpired/Neo-Plus), while the theme-side adapter and menu injection live in `integration/`. Plugin source files are left untouched, so both repositories can continue to follow their own upstream branches.
+- Extension settings are stored as formatted JSON in the workspace at `data/snippets/Neo-Plus.config.json`, where you can back them up or edit them by hand. On first read, if this file is missing, the legacy `data/storage/petal/Neo-Plus/config` is migrated automatically and kept as a backup.
 - First-time dependency setup and build (requires Node.js, npm, and Git):
   ```bash
   git submodule update --init --recursive
@@ -27,7 +28,7 @@ See the [CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md) fo
   npm run package   # builds theme.css, plugin/index.js, theme.js, then package.zip
   ```
 - Use `npm run build` to build without packaging, or `npm run build:theme` for theme-only style changes.
-- After building `theme.js`, run `npm run test:integration` to smoke-test plugin initialization, the extension-settings items in the native appearance-mode menu, and cleanup using jsdom.
+- After building `theme.js`, run `npm run test:integration` to smoke-test plugin initialization, the extension-settings items in the native appearance-mode menu, configuration persistence and restart recovery, legacy migration, and cleanup using jsdom.
 - Update the theme upstream with `git pull --ff-only`, then run `git submodule update --init --recursive` if needed to use the plugin revision pinned by the theme.
 - Update the plugin upstream with `npm run update:plugin` (updates the `plugin/` submodule to the latest commit of its tracked upstream branch and rebuilds; this also works when the submodule is in detached HEAD state after a fresh clone). You can also pull inside `plugin/` yourself and then run `npm run build:integration`. If `plugin/` has uncommitted modifications, commit or stash them first. If the plugin revision changes, commit the updated submodule pointer in the theme repository so others can reproduce it.
 - SiYuan loads a theme's `theme.js` automatically when the file exists in the selected theme's installed directory; no `theme.json` declaration or manual config edit is needed. If you add or remove `theme.js` while SiYuan is running, restart SiYuan (or re-apply the appearance theme) so the kernel re-detects it. `theme.js` is a local build artifact and is not tracked, while the `package.zip` produced by `npm run package` includes it.

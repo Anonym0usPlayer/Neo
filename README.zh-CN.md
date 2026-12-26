@@ -19,6 +19,7 @@
 - 使用过程中有任何问题或建议，可通过[Neo 主题介绍及反馈综合帖](https://ld246.com/article/1783158376401)或[GitHub](https://github.com/QYLexpired/Neo/issues)进行反馈
 ## 扩展设置与本地构建
 - `plugin/` 以 Git 子模块固定上游 [Neo-Plus](https://github.com/QYLexpired/Neo-Plus) 的版本；主题侧的兼容适配与菜单注入代码位于 `integration/`，不修改插件源码，因此主题和插件仍可分别同步上游。
+- 扩展配置以格式化 JSON 保存在工作空间的 `data/snippets/Neo-Plus.config.json`，可直接备份或手动编辑。首次读取时若该文件不存在，会自动迁移旧版 `data/storage/petal/Neo-Plus/config` 的配置，并保留旧文件作为备份。
 - 首次安装依赖与构建（需要 Node.js、npm 和 Git）：
   ```bash
   git submodule update --init --recursive
@@ -27,7 +28,7 @@
   npm run package   # 构建 theme.css、plugin/index.js、theme.js，并生成 package.zip
   ```
 - 只构建不打包用 `npm run build`；只改主题样式用 `npm run build:theme`。
-- 构建 `theme.js` 后，可运行 `npm run test:integration`，通过 jsdom 快速验证插件初始化、原生外观模式菜单中的扩展设置项以及卸载清理是否正常。
+- 构建 `theme.js` 后，可运行 `npm run test:integration`，通过 jsdom 快速验证插件初始化、原生外观模式菜单中的扩展设置项、配置持久化与重启恢复、旧配置迁移以及卸载清理是否正常。
 - 同步主题上游：`git pull --ff-only`，随后按需执行 `git submodule update --init --recursive` 以采用主题固定的插件版本。
 - 同步插件上游：`npm run update:plugin`（将 `plugin/` 子模块更新到其上游跟踪分支的最新提交并重新构建；新克隆后的分离 HEAD 状态也可直接使用）。也可以进入 `plugin/` 自行拉取后执行 `npm run build:integration`。如果 `plugin/` 有未提交改动，请先提交或暂存；同步后如更新了插件版本，请在主题仓提交子模块指针以便他人复现。
 - 思源会在已选主题的安装目录存在 `theme.js` 时自动加载主题脚本，无需在 `theme.json` 中声明或手动修改配置。若在思源运行期间新增或删除 `theme.js`，请重启思源（或重新应用外观主题）让内核重新检测。`theme.js` 属于本地构建产物，不纳入版本控制，但 `npm run package` 生成的 `package.zip` 会包含它。
