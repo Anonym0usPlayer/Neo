@@ -4,6 +4,11 @@
 > 說明：本版本已將 Neo+ 擴充整合進主題，無需再單獨安裝 Neo+ 外掛；擴展設定項目直接排在思源的「外觀模式」選單下方。
 ## 更新日誌
 完整更新紀錄可於 [CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md) 查看
+### <span style="font-family: neo;">1.8.11</span>
+- 優化 SCSS 編譯流程，移除重複規則
+- 新增流體游標效果「琉璃」
+- 新增平滑游標外觀「極光」
+- 微調部分動畫參數
 ### <span style="font-family: neo;">1.8.10</span>
 - 提升與小工具的相容性
 - 改用思源原生的平台識別資訊

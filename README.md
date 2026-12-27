@@ -4,6 +4,11 @@
 > **Neo+ extension settings are built into this theme.** No separate Neo+ plugin installation is required; the Neo+ extension items appear directly at the bottom of SiYuan's appearance-mode menu.
 ## <span style="font-family: neo;">Changelog</span>
 See the [CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md) for the full update history.
+### <span style="font-family: neo;">1.8.11</span>
+- Updated the SCSS build process to remove duplicate rules
+- Added the Glass effect for Fluid Cursor
+- Added the Aurora style for Smooth Caret
+- Fine-tuned several interface animations
 ### <span style="font-family: neo;">1.8.10</span>
 - Improved compatibility with widgets
 - Switched to SiYuan’s native platform identifiers
