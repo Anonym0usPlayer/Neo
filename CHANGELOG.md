@@ -1,3 +1,10 @@
+### v1.8.12 / 2026-12-28
+- 修复侧栏标签页缩进异常的问题
+- 优化部分纹理效果
+- 超级融合支持配置题头图效果
+- Fixed abnormal indentation in sidebar tabs
+- Improved several texture effects
+- Added header-image effect settings for Super Fusion
 ### v1.8.11 / 2026-12-27
 - 优化SCSS编译流程以消除重复规则
 - 新增流体光标效果：琉璃

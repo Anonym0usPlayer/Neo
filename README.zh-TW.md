@@ -3,7 +3,11 @@
 - Neo 主題大量參考了 [Asri 主題](https://github.com/mustakshif/Asri) 的設計和創意，非常感謝 [mustakshif](https://github.com/mustakshif)，沒有你超強的審美、技術力和令人驚嘆的創意，就不會有 Neo 的出現
 > 說明：本版本已將 Neo+ 擴充整合進主題，無需再單獨安裝 Neo+ 外掛；擴展設定項目直接排在思源的「外觀模式」選單下方。
 ## 更新日誌
-完整更新紀錄可於 [CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md) 查看
+完整更新紀錄可於 [CHANGELOG](https://github.com/Anonym0usPlayer/Neo/blob/main/CHANGELOG.md) 查看
+### <span style="font-family: neo;">1.8.12</span>
+- 修正側欄標籤頁縮排異常的問題
+- 優化部分紋理效果
+- 超級融合支援設定題頭圖效果
 ### <span style="font-family: neo;">1.8.11</span>
 - 優化 SCSS 編譯流程，移除重複規則
 - 新增流體游標效果「琉璃」

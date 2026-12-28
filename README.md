@@ -3,7 +3,11 @@
 - Neo owes much of its design and ideas to the [Asri theme](https://github.com/mustakshif/Asri). Thank you, [mustakshif](https://github.com/mustakshif) — your eye for design, technical skill, and creativity made Neo possible.
 > **Neo+ extension settings are built into this theme.** No separate Neo+ plugin installation is required; the Neo+ extension items appear directly at the bottom of SiYuan's appearance-mode menu.
 ## <span style="font-family: neo;">Changelog</span>
-See the [CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md) for the full update history.
+See the [CHANGELOG](https://github.com/Anonym0usPlayer/Neo/blob/main/CHANGELOG.md) for the full update history.
+### <span style="font-family: neo;">1.8.12</span>
+- Fixed abnormal indentation of sidebar tabs
+- Improved several texture effects
+- Added header-image effect settings for Super Fusion
 ### <span style="font-family: neo;">1.8.11</span>
 - Updated the SCSS build process to remove duplicate rules
 - Added the Glass effect for Fluid Cursor

@@ -3,7 +3,7 @@
 - Neo主题大量参考了[Asri主题](https://github.com/mustakshif/Asri)的设计和创意，非常感谢[mustakshif](https://github.com/mustakshif)，没有你超强的审美、技术力和让人惊叹的创意，就不会有Neo的出现
 > 说明：本版本已将 Neo+ 扩展到主题中，无需再单独安装 Neo+ 插件；扩展设置项直接排在思源的「外观模式」菜单下方。
 ## 更新日志
-完整更新历史可查看[CHANGELOG](https://github.com/QYLexpired/Neo/blob/main/CHANGELOG.md)
+完整更新历史可查看[CHANGELOG](https://github.com/Anonym0usPlayer/Neo/blob/main/CHANGELOG.md)
 ### <span style="font-family: neo;">1.8.12</span>
 - 修复侧栏标签页缩进异常的问题
 - 优化部分纹理效果
