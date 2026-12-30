@@ -1,4 +1,4 @@
-@use "../utils" as *;
+@use "../utils";
 #menu {
     .mobile-main-menu__search {
         background-color: transparent;
@@ -6,21 +6,17 @@
     }
 }
 .b3-menu.b3-menu--fullscreen {
-    background-color: var(--b3-theme-background);
-    border-radius: 0;
-    corner-shape: unset;
-    box-shadow: unset;
+    &:not(.b3-menu--sheet) {
+        background-color: var(--b3-theme-background);
+        border-radius: 0;
+        corner-shape: unset;
+        box-shadow: unset;
+    }
     [data-frontend$="mobile"] &:not(.b3-menu--sheet) {
-        @include root-state(".neo-frostedglass-scope-global") {
-            background-color: transparent;
-        }
-        &::before {
-            @include frostedglass-menu($scope: global);
-            @include root-state(".neo-frostedglass-scope-global") {
-                border-radius: 0;
-                corner-shape: unset;
-                box-shadow: unset;
-            }
+        @include utils.frostedglass($blur: t, $color: background, $scope: global);
+        &::before,
+        &::after {
+            content: none;
         }
     }
     .b3-menu__title {
@@ -29,11 +25,11 @@
     }
     .b3-menu__items {
         background-color: transparent;
-        // 移动端不需要桌面菜单为输入框阴影预留的负边距
+        // 移动端不需要桌面菜单为输入框聚焦环预留的负边距
         margin: 0;
     }
     .b3-menu__item {
-        @include superellipse-use($radius-item, $important: true);
+        @include utils.superellipse(utils.$radius-item, $important: true);
         background-color: transparent;
         border: unset;
     }
@@ -51,7 +47,7 @@
 .b3-menu__group-items {
     background-color: oklch(from var(--b3-theme-surface) l c h / 0.7);
     padding: 10px 0;
-    @include superellipse-use($radius-card);
+    @include utils.superellipse(utils.$radius-card);
     & .b3-menu__item {
         background-color: transparent;
         border: none !important;

@@ -1,7 +1,8 @@
-@use "../utils" as *;
-@use "menu" as *;
+@use "menu";
+.protyle-hint:not(.keyboard__util > .protyle-hint) {
+    @include menu.menu-container-direct;
+}
 .protyle-hint {
-    @include menu-container-common-simple;
     padding: var(--_menu-padding) 0;
     animation: neo-menu-entrance 0.5s var(--neo-ease-spring-3);
     transform-origin: top left;

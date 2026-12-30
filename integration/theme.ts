@@ -1,23 +1,18 @@
 import NeoPlusPlugin from '../plugin/src/index.ts';
 import zhCN from '../plugin/i18n/zh-CN.json';
-import zhTW from '../plugin/i18n/zh-TW.json';
 import en from '../plugin/i18n/en.json';
 import { Plugin as HostPlugin } from './siyuan';
 import { installMenuInjection } from './menu-injector';
 
-type LocaleKey = 'zh-CN' | 'zh-TW' | 'en';
+type LocaleKey = 'zh-CN' | 'en';
 
 function getLocale(): LocaleKey {
   const configured = String((window as any).siyuan?.config?.appearance?.lang ?? '').toLowerCase();
-  if (configured.startsWith('zh-tw') || configured.startsWith('zh-hk') || configured.startsWith('zh-hant')) {
-    return 'zh-TW';
-  }
   if (configured.startsWith('zh')) return 'zh-CN';
   return 'en';
 }
 
 function getI18n(locale: LocaleKey): Record<string, string> {
-  if (locale === 'zh-TW') return zhTW as Record<string, string>;
   if (locale === 'zh-CN') return zhCN as Record<string, string>;
   return en as Record<string, string>;
 }

@@ -1,5 +1,5 @@
 @use "sass:map";
-@use "rootstate" as *;
+@use "rootstate";
 @mixin frostedglass($blur: s, $color: background, $alpha: 0.8, $scope: null) {
     $blur-map: (t: 3px, s: 6px, m: 12px, l: 20px, g: 32px);
     $color-map: (background: --b3-theme-background, surface: --b3-theme-surface, menu: --b3-menu-background);
@@ -12,33 +12,31 @@
         $color-var: --b3-theme-background;
     }
     $glass-selector: ".neo-frostedglass#{if(sass($scope == global): '-scope-global'; else: '')}";
-    @include root-state($glass-selector) {
+    @include rootstate.root-state($glass-selector) {
         background-color: oklch(from var(#{$color-var}) l c h / #{$alpha});
         backdrop-filter: blur(#{$blur-value}) saturate(1.5) brightness(1.05);
     }
-    @include root-state(".neo-mode-dark#{$glass-selector}") {
+    @include rootstate.root-state(".neo-mode-dark#{$glass-selector}") {
         background-color: oklch(from var(#{$color-var}) l c h / #{$alpha});
         backdrop-filter: blur(#{$blur-value}) saturate(1.5) brightness(0.9);
     }
 }
-@mixin frostedglass-before($scope: null) {
+@mixin frostedglass-layer($scope: null) {
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
     corner-shape: inherit;
     pointer-events: none;
-    @include root-state(".neo-frostedglass#{if(sass($scope == global): '-scope-global'; else: '')}") {
+    @include rootstate.root-state(".neo-frostedglass#{if(sass($scope == global): '-scope-global'; else: '')}") {
         content: "";
     }
 }
 .neo-mode-light {
     --_frostedglass-luminous-menu-glow: 0 0 0 3px oklch(from var(--b3-theme-on-background) calc(l - 0.35) c h / 0.225) inset;
     --_frostedglass-luminous-dialog-glow: 0 0 0 3px oklch(from var(--b3-theme-on-background) calc(l - 0.35) c h / 0.225) inset;
-    --_frostedglass-luminous-toolbar-glow: 0 0 0 3px oklch(from var(--b3-theme-on-background) calc(l - 0.35) c h / 0.225) inset;
-    --_frostedglass-luminous-tooltip-glow: 0 0 0 2px oklch(from var(--b3-theme-on-background) calc(l - 0.35) c h / 0.225) inset;
-    --_frostedglass-luminous-toolbar-shadow: 0 0 0 0.5px oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.08), 0.5px 0 0 0 oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.25), -0.5px 0 0 0 oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.25), 0 0 0 1px oklch(from var(--b3-theme-background) 0.99 c h / 0.6) inset, 0 1px 1px -0.5px oklch(from var(--b3-theme-background) 0.99 c h / 0.95) inset, 0 -1px 1px -0.5px oklch(from var(--b3-theme-background) 0.99 c h / 0.95) inset;
-    --_frostedglass-luminous-tooltip-shadow: 0 0 0 0.5px oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.08), 0.5px 0 0 0 oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.25), -0.5px 0 0 0 oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.25), 0 0 0 1px oklch(from var(--b3-theme-background) 0.99 c h / 0.6) inset, 0 1px 1px -0.5px oklch(from var(--b3-theme-background) 0.99 c h / 0.95) inset, 0 -1px 1px -0.5px oklch(from var(--b3-theme-background) 0.99 c h / 0.95) inset;
+    --_frostedglass-luminous-floating-glow: 0 0 0 3px oklch(from var(--b3-theme-on-background) calc(l - 0.35) c h / 0.225) inset;
+    --_frostedglass-luminous-floating-shadow: 0 0 0 0.5px oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.08), 0.5px 0 0 0 oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.25), -0.5px 0 0 0 oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.25), 0 0 0 1px oklch(from var(--b3-theme-background) 0.99 c h / 0.6) inset, 0 1px 1px -0.5px oklch(from var(--b3-theme-background) 0.99 c h / 0.95) inset, 0 -1px 1px -0.5px oklch(from var(--b3-theme-background) 0.99 c h / 0.95) inset;
     // 子菜单宽度落在半像素时，毛玻璃合成可能吞掉 0.5px 零模糊的右外描边；把左右描边画在铺满菜单的 ::before 玻璃层内侧
     --_frostedglass-luminous-menu-shadow-blur: 0 0 transparent;
     --_frostedglass-luminous-menu-shadow-inset: 0 0 0 0.5px oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.095) inset, 0.5px 0 0 0 oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.265) inset, -0.5px 0 0 0 oklch(from var(--b3-theme-on-background) calc(l - 0.035) c h / 0.265) inset, 0 0 0 1px oklch(from var(--b3-theme-background) 0.99 c h / 0.6) inset, 0 1px 1px -0.5px oklch(from var(--b3-theme-background) 0.99 c h / 0.95) inset, 0 -1px 1px -0.5px oklch(from var(--b3-theme-background) 0.99 c h / 0.95) inset;
@@ -48,17 +46,15 @@
 .neo-mode-dark {
     --_frostedglass-luminous-menu-glow: 0 0 0 3px oklch(from var(--b3-theme-background) calc(l - 0.35) c h / 0.8) inset;
     --_frostedglass-luminous-dialog-glow: 0 0 0 3px oklch(from var(--b3-theme-background) calc(l - 0.35) c h / 0.8) inset;
-    --_frostedglass-luminous-toolbar-glow: 0 0 0 3px oklch(from var(--b3-theme-background) calc(l - 0.35) c h / 0.8) inset;
-    --_frostedglass-luminous-tooltip-glow: 0 0 0 2px oklch(from var(--b3-theme-background) calc(l - 0.35) c h / 0.65) inset;
-    --_frostedglass-luminous-toolbar-shadow: 0.5px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8), -0.5px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8), 0 0 0 0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.02) c h / 0.05) inset, 0 0.75px 1px -0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.05) c h / 0.48) inset, 0 -0.75px 1px -0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.05) c h / 0.48) inset;
-    --_frostedglass-luminous-tooltip-shadow: 0.5px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8), -0.5px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8), 0 0 0 0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.02) c h / 0.05) inset, 0 0.75px 1px -0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.05) c h / 0.48) inset, 0 -0.75px 1px -0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.05) c h / 0.48) inset;
+    --_frostedglass-luminous-floating-glow: 0 0 0 3px oklch(from var(--b3-theme-background) calc(l - 0.35) c h / 0.8) inset;
+    --_frostedglass-luminous-floating-shadow: 0.5px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8), -0.5px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8), 0 0 0 0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.02) c h / 0.05) inset, 0 0.75px 1px -0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.05) c h / 0.48) inset, 0 -0.75px 1px -0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.05) c h / 0.48) inset;
     --_frostedglass-luminous-menu-shadow-blur: 1px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8), -1px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8);
     --_frostedglass-luminous-menu-shadow-inset: 0 0 0 1px oklch(from var(--b3-theme-on-background) calc(l + 0.02) c h / 0.05) inset, 0 1px 1px -0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.05) c h / 0.5) inset, 0 -1px 1px -0.5px oklch(from var(--b3-theme-on-background) calc(l + 0.05) c h / 0.5) inset;
     --_frostedglass-luminous-menu-shadow: var(--_frostedglass-luminous-menu-shadow-inset), var(--_frostedglass-luminous-menu-shadow-blur);
     --_frostedglass-luminous-dialog-shadow-blur: 1px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8), -1px 0 0 0 oklch(from var(--b3-theme-background) calc(l - 0.05) c h / 0.8);
 }
 $_luminous-presets: (
-    menu: (
+    menu-container-layered: (
         shadow-property: --b3-menu-shadow-blur,
         shadow-source: --_frostedglass-luminous-menu-shadow-blur,
         extra-vars: (--b3-menu-shadow-inset: var(--_frostedglass-luminous-menu-shadow-inset)),
@@ -68,7 +64,7 @@ $_luminous-presets: (
         offset: 16px,
         overflow: visible
     ),
-    menu-simple: (
+    menu-container-direct: (
         shadow-property: --b3-menu-shadow,
         shadow-source: --_frostedglass-luminous-menu-shadow,
         glow-source: --_frostedglass-luminous-menu-glow,
@@ -77,17 +73,7 @@ $_luminous-presets: (
         offset: 16px,
         overflow: visible
     ),
-    select-picker: (
-        shadow-property: --b3-menu-shadow,
-        shadow-source: --_frostedglass-luminous-menu-shadow,
-        glow-source: --_frostedglass-luminous-menu-glow,
-        pseudo: before,
-        blur: 7px,
-        offset: 16px,
-        // 收回与位移相同的距离，避免光晕盒子撑大 picker 的滚动区域
-        glow-layout: (bottom: 16px)
-    ),
-    dialog: (
+    dialog-container-layered: (
         shadow-property: --b3-dialog-shadow-blur,
         shadow-source: --_frostedglass-luminous-dialog-shadow-blur,
         glow-source: --_frostedglass-luminous-dialog-glow,
@@ -95,56 +81,17 @@ $_luminous-presets: (
         blur: 7px,
         offset: 16px
     ),
-    toolbar: (
+    floating: (
         shadow-property: --neo-main-shadow,
-        shadow-source: --_frostedglass-luminous-toolbar-shadow,
-        glow-source: --_frostedglass-luminous-toolbar-glow,
+        shadow-source: --_frostedglass-luminous-floating-shadow,
+        glow-source: --_frostedglass-luminous-floating-glow,
         pseudo: before,
         blur: 5px,
         offset: 10px,
-        overflow: visible
-    ),
-    status: (
-        shadow-property: --neo-main-shadow,
-        shadow-source: --_frostedglass-luminous-toolbar-shadow,
-        extra-vars: (--_status-position-factor: 3),
-        glow-source: --_frostedglass-luminous-toolbar-glow,
-        pseudo: after,
-        blur: 5px,
-        offset: 10px,
-        overflow: visible
-    ),
-    tooltip: (
-        shadow-property: --neo-main-shadow,
-        shadow-source: --_frostedglass-luminous-tooltip-shadow,
-        glow-source: --_frostedglass-luminous-tooltip-glow,
-        pseudo: before,
-        blur: 5px,
-        offset: 8px,
-        overflow: visible
-    ),
-    table-handle: (
-        shadow-property: --neo-main-shadow,
-        shadow-source: --_frostedglass-luminous-tooltip-shadow,
-        glow-source: --_frostedglass-luminous-tooltip-glow,
-        pseudo: after,
-        blur: 4px,
-        offset: 8px,
-        overflow: visible,
-        glow-layout: (inset: 2px auto auto 50%, width: 16px, height: 20px, border-radius: 11px),
-        translate-x: -50%
-    ),
-    snackbar: (
-        shadow-property: --b3-message-shadow,
-        shadow-source: --_frostedglass-luminous-menu-shadow,
-        glow-source: --_frostedglass-luminous-menu-glow,
-        pseudo: before,
-        blur: 7px,
-        offset: 16px,
         overflow: visible
     )
 );
-@mixin frostedglass-luminous($type) {
+@mixin frostedglass-luminous($type, $pseudo: null, $preserve-overflow: false) {
     $config: map.get($_luminous-presets, $type);
     @if $config == null {
         @error "Unknown frostedglass-luminous type: #{$type}";
@@ -153,10 +100,13 @@ $_luminous-presets: (
     @each $property, $value in map.get($config, extra-vars) {
         #{$property}: $value;
     }
-    @if map.has-key($config, overflow) {
+    @if not $preserve-overflow and map.has-key($config, overflow) {
         overflow: map.get($config, overflow);
     }
-    &::#{map.get($config, pseudo)} {
+    @if $pseudo == null {
+        $pseudo: map.get($config, pseudo);
+    }
+    &::#{$pseudo} {
         position: absolute;
         content: "";
         inset: 0;
@@ -164,16 +114,20 @@ $_luminous-presets: (
         border-radius: inherit;
         corner-shape: inherit;
         pointer-events: none;
-        box-shadow: var(#{map.get($config, glow-source)});
-        filter: blur(map.get($config, blur));
-        @each $property, $value in map.get($config, glow-layout) {
-            #{$property}: $value;
-        }
-        $translate-x: map.get($config, translate-x);
-        @if $translate-x == null {
-            $translate-x: 0px;
-        }
-        transform: translate($translate-x, map.get($config, offset));
+        @include frostedglass-glow($type);
+        @content(map.get($config, offset));
+    }
+}
+@mixin frostedglass-glow($type) {
+    $config: map.get($_luminous-presets, $type);
+    box-shadow: var(#{map.get($config, glow-source)});
+    filter: blur(map.get($config, blur));
+    transform: translate(0px, map.get($config, offset));
+}
+@mixin frostedglass-floating($scope: null, $glass-selector: "&") {
+    background-color: var(--b3-menu-background);
+    #{$glass-selector} {
+        @include frostedglass($blur: t, $color: menu, $scope: $scope);
     }
 }
 @mixin frostedglass-menu($scope: null) {
@@ -181,7 +135,4 @@ $_luminous-presets: (
 }
 @mixin frostedglass-dialog($scope: null) {
     @include frostedglass($blur: s, $color: background, $scope: $scope);
-}
-@mixin frostedglass-tooltip($scope: null) {
-    @include frostedglass($blur: t, $color: menu, $scope: $scope);
 }

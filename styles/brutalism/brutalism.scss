@@ -1,5 +1,6 @@
-@use "../utils/variables/ease" as *;
-@use "../utils/rootstate" as *;
+@use "../utils/variables/ease";
+@use "../utils/variables/shadow";
+@use "../utils/rootstate";
 $brutalism-palettes: zine, paper, retroconsole, bumblebee, glitch, acid, californiacoast, bubblegum;
 @mixin brutalism-palette {
     @each $p in $brutalism-palettes {
@@ -10,7 +11,7 @@ $brutalism-palettes: zine, paper, retroconsole, bumblebee, glitch, acid, califor
 }
 @mixin brutalism-palette-x {
     @each $p in $brutalism-palettes {
-        @include root-state(".neo-palette-#{$p}") {
+        @include rootstate.root-state(".neo-palette-#{$p}") {
             @content;
         }
     }
@@ -20,8 +21,10 @@ $brutalism-palettes: zine, paper, retroconsole, bumblebee, glitch, acid, califor
     --b3-menu-shadow-inset: 0 0 0 2px var(--_brutalism-ink) inset;
     --b3-dialog-shadow-blur: var(--b3-menu-shadow-blur);
     --b3-dialog-shadow-inset: var(--b3-menu-shadow-inset);
-    --b3-message-shadow: 0 0 0 2px var(--_brutalism-ink) inset, 3.5px 3.5px 0 var(--_brutalism-ink);
-    --neo-main-shadow: 0 0 0 1.5px var(--_brutalism-ink) inset, 2px 2px 0 var(--_brutalism-ink);
+    @include shadow.main-shadow(
+        0 0 0 1.5px var(--_brutalism-ink) inset,
+        2px 2px 0 var(--_brutalism-ink)
+    );
     --neo-layout-shadow-blur: 2.5px 2.5px 0 var(--_brutalism-ink);
     --neo-layout-shadow-inset: 0 0 0 1.5px var(--_brutalism-ink) inset;
 }
@@ -72,7 +75,7 @@ $brutalism-palettes: zine, paper, retroconsole, bumblebee, glitch, acid, califor
     .b3-text-field,
     .b3-select {
         box-shadow: var(--neo-main-shadow);
-        transition: background-color var(--b3-transition), $input-outline-transition;
+        transition: background-color var(--b3-transition), ease.$input-outline-transition;
         transition-behavior: allow-discrete;
         &:hover,
         &:focus {
@@ -81,7 +84,20 @@ $brutalism-palettes: zine, paper, retroconsole, bumblebee, glitch, acid, califor
         }
         &:focus {
             background-color: var(--_brutalism-highlight);
+            outline: none !important;
         }
+    }
+    .protyle-util textarea.b3-text-field,
+    .block__icons + .b3-text-field,
+    .protyle-hint > .b3-text-field,
+    .b3-menu > .b3-text-field,
+    .b3-menu__filter > .b3-text-field,
+    .b3-menu__filter > .fn__flex > .b3-text-field,
+    .search__header .b3-text-field,
+    .b3-text-field[type="search"],
+    .b3-text-field[data-search],
+    .b3-text-field[data-type-search] {
+        box-shadow: none !important;
     }
     .config__panel .config__side .b3-list-item,
     .config__panel .b3-tab-bar .b3-list-item {

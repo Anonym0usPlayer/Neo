@@ -1,4 +1,4 @@
-@use "../utils" as *;
+@use "../utils";
 @mixin menu-item-child {
     // 菜单项的子元素
     & > .b3-menu__icon,
@@ -38,16 +38,16 @@
     & > .b3-switch,
     & > .b3-menu__label .b3-switch {
         outline: 1px solid;
-        @include contrast-color(--neo-menu-primary, outline-color, 0.3);
+        @include utils.contrast-color(--neo-menu-primary, outline-color, 0.3);
         transition: none;
     }
     & > .b3-text-field,
     & > .b3-menu__label .b3-text-field,
     & > .b3-select,
     & > .b3-menu__label .b3-select {
-        @include contrast-color(--neo-menu-primary);
+        @include utils.contrast-color(--neo-menu-primary);
         &:focus {
-            outline: $input-outline-width solid var(--neo-focus-color) !important;
+            outline: utils.$input-outline-width solid var(--neo-focus-color) !important;
             outline-offset: -1px;
         }
     }
@@ -62,22 +62,35 @@
         @content;
     }
 }
-@mixin menu-container-common {
+@mixin menu-container-layered($radius: utils.$radius-card) {
     border: unset;
     box-shadow: var(--b3-menu-shadow);
     background-color: var(--b3-menu-background);
-    @include superellipse-use($radius-card);
-    @include root-state(".neo-frostedglass") {
+    @include utils.superellipse($radius);
+    @include utils.root-state(".neo-frostedglass") {
         background-color: transparent;
         box-shadow: var(--b3-menu-shadow-blur);
     }
-    @include root-state(".neo-frostedglass-luminous-on") {
-        @include frostedglass-luminous(menu);
+    @include utils.root-state(".neo-frostedglass-luminous-on") {
+        @include utils.frostedglass-luminous(menu-container-layered);
     }
     &::before {
-        @include frostedglass-before;
-        @include frostedglass-menu;
+        @include utils.frostedglass-layer;
+        @include utils.frostedglass-menu;
         box-shadow: var(--b3-menu-shadow-inset);
+    }
+}
+@mixin menu-container-direct($radius: utils.$radius-card, $luminous: true, $scope: null) {
+    @include utils.superellipse($radius);
+    background-color: var(--b3-menu-background);
+    @include utils.frostedglass-menu($scope: $scope);
+    border: unset;
+    box-shadow: var(--b3-menu-shadow);
+    @if $luminous {
+        $scope-selector: if(sass($scope == global): ".neo-frostedglass-scope-global"; else: "");
+        @include utils.root-state("#{$scope-selector}.neo-frostedglass-luminous-on") {
+            @include utils.frostedglass-luminous(menu-container-direct);
+        }
     }
 }
 @keyframes neo-menu-entrance {
@@ -94,16 +107,6 @@
         transform: scale(1);
     }
 }
-@mixin menu-container-common-simple($luminous-type: menu-simple) {
-    @include superellipse-use($radius-card);
-    background-color: var(--b3-menu-background);
-    @include frostedglass-menu;
-    border: unset;
-    box-shadow: var(--b3-menu-shadow);
-    @include root-state(".neo-frostedglass-luminous-on") {
-        @include frostedglass-luminous($luminous-type);
-    }
-}
 :root {
     --_menu-padding: 8px;
     --_menu-item-lineheight: 24px;
@@ -114,7 +117,7 @@
 }
 .b3-menu,
 .b3-menu__submenu {
-    @include menu-container-common;
+    @include menu-container-layered;
     --b3-ui-menu-padding: var(--_menu-padding) 0;
     --b3-ui-menu-item-padding: 0 var(--_menu-padding);
 }
@@ -153,28 +156,28 @@
 @mixin menu-item-current-style {
     // 当前或悬停的菜单项样式
     background-color: var(--neo-menu-primary);
-    @include contrast-color(--neo-menu-primary);
+    @include utils.contrast-color(--neo-menu-primary);
     @include menu-item-warning {
         --neo-menu-primary: var(--b3-theme-error-bg);
     }
     @include menu-item-child {
-        @include contrast-color(--neo-menu-primary, --_menu-item-child-color);
+        @include utils.contrast-color(--neo-menu-primary, --_menu-item-child-color);
         color: var(--_menu-item-child-color) !important;
-        @include contrast-color(--neo-menu-primary, --b3-callout-note);
-        @include contrast-color(--neo-menu-primary, --b3-callout-tip);
-        @include contrast-color(--neo-menu-primary, --b3-callout-important);
-        @include contrast-color(--neo-menu-primary, --b3-callout-warning);
-        @include contrast-color(--neo-menu-primary, --b3-callout-caution);
-        @include contrast-color(--neo-menu-primary, --b3-protyle-inline-blockref-color);
+        @include utils.contrast-color(--neo-menu-primary, --b3-callout-note);
+        @include utils.contrast-color(--neo-menu-primary, --b3-callout-tip);
+        @include utils.contrast-color(--neo-menu-primary, --b3-callout-important);
+        @include utils.contrast-color(--neo-menu-primary, --b3-callout-warning);
+        @include utils.contrast-color(--neo-menu-primary, --b3-callout-caution);
+        @include utils.contrast-color(--neo-menu-primary, --b3-protyle-inline-blockref-color);
     }
     @include menu-item-child-bg {
-        @include contrast-color(--neo-menu-primary, background-color)
+        @include utils.contrast-color(--neo-menu-primary, background-color)
     }
     @include menu-item-child-trans-current;
 }
 .b3-menu__item {
     line-height: var(--_menu-item-lineheight);
-    @include superellipse-use($radius-item);
+    @include utils.superellipse(utils.$radius-item);
     @include menu-item-child-trans-origin;
     @include menu-item-child {
         transition-property: none !important;

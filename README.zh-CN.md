@@ -1,13 +1,17 @@
 # <span style="font-family: neo;">✦ Neo </span>精心打磨的界面，灵动自由的思维
-- Neo是专为思源笔记设计的第三方主题，以 Apple（macOS/iOS）设计语言为灵感，营造统一、精致且赏心悦目的笔记空间
-- Neo主题大量参考了[Asri主题](https://github.com/mustakshif/Asri)的设计和创意，非常感谢[mustakshif](https://github.com/mustakshif)，没有你超强的审美、技术力和让人惊叹的创意，就不会有Neo的出现
 > 说明：本版本已将 Neo+ 扩展到主题中，无需再单独安装 Neo+ 插件；扩展设置项直接排在思源的「外观模式」菜单下方。
+- Neo是专为思源笔记设计的第三方主题，以 Apple（macOS/iOS）设计语言为灵感，营造统一、精致且赏心悦目的笔记空间
+- Neo的许多设计与创意都深受[Asri主题](https://github.com/mustakshif/Asri)的启发，特别感谢[mustakshif](https://github.com/mustakshif)
+> Neo主题是完全免费的，如果喜欢这个主题，欢迎在[GitHub](https://github.com/QYLexpired/Neo)为我点亮小星星，也可以[请我喝杯咖啡](https://icnmjy02sv9g.feishu.cn/wiki/FekNwrtB7ia1WckYelRckwzZnig?from=from_copylink)
 ## 更新日志
 完整更新历史可查看[CHANGELOG](https://github.com/Anonym0usPlayer/Neo/blob/main/CHANGELOG.md)
 ### <span style="font-family: neo;">1.8.12</span>
-- 修复侧栏标签页缩进异常的问题
+- 全面适配思维导图样式
+- 修复侧栏标签列表缩进异常的问题
 - 优化部分纹理效果
 - 超级融合支持配置题头图效果
+- 优化Linux端窗口控制按钮
+- 移除繁体中文支持
 ## 说明
 - 主题的部分样式和功能无法仅通过 CSS 实现，因此集成了 [Neo+](https://github.com/QYLexpired/Neo-Plus) 扩展。点击思源顶栏的「外观模式」，Neo+ 设置的各项入口会直接追加在「明亮 / 暗黑 / 跟随系统」下方（不再套一层父菜单）；如果同时启用了独立的 Neo+ 插件，请停用其中一份，避免功能重复生效。
 - Neo 主题与集成的扩展均不会对文档数据进行任何修改，可随时启用或停用，不存在迁移负担
@@ -27,26 +31,24 @@
 - 同步主题上游：`git pull --ff-only`，随后按需执行 `git submodule update --init --recursive` 以采用主题固定的插件版本。
 - 同步插件上游：`npm run update:plugin`（将 `plugin/` 子模块更新到其上游跟踪分支的最新提交并重新构建；新克隆后的分离 HEAD 状态也可直接使用）。也可以进入 `plugin/` 自行拉取后执行 `npm run build:integration`。如果 `plugin/` 有未提交改动，请先提交或暂存；同步后如更新了插件版本，请在主题仓提交子模块指针以便他人复现。
 - 思源会在已选主题的安装目录存在 `theme.js` 时自动加载主题脚本，无需在 `theme.json` 中声明或手动修改配置。若在思源运行期间新增或删除 `theme.js`，请重启思源（或重新应用外观主题）让内核重新检测。`theme.js` 属于本地构建产物，不纳入版本控制，但 `npm run package` 生成的 `package.zip` 会包含它。
-## 支持我
-Neo主题是完全免费的，如果喜欢这个主题，欢迎在[GitHub](https://github.com/QYLexpired/Neo)为我点亮小星星，也可以[请我喝杯咖啡](https://icnmjy02sv9g.feishu.cn/wiki/FekNwrtB7ia1WckYelRckwzZnig?from=from_copylink)
 ## 特性
 #### 始终如一的体验
-- 适配macOS、Windows及移动端，保持全平台视觉一致性
+- 适配macOS、Windows、Linux及移动端，保持全平台视觉一致性
 #### 精致考究的设计
 - 采用OKLCH色彩空间构建色彩模型，实现灵活的配色扩展并兼顾文字可读性
-- 引入超椭圆平滑圆角
+- 使用超椭圆平滑圆角
 - 全局使用毛玻璃效果，让界面通透且富有层次感
 - 引入溢出渐隐效果，让滚动内容在边缘自然淡出
-- 弹性缓动动效让界面切换与操作反馈更自然
-#### 收放自如的配色
-- 预设配色：内置数十套风格各异的预设配色方案及数百套经典配色的配色库
+- 添加弹性缓动动效，让界面切换与操作反馈更自然
+#### 千变万化的配色
+- 预设配色：内置数十套风格各异的预设方案，配色库另收录数百套经典配色
 - 自由配色：完全自定义界面关键色值
-- 基色配色：通过选取基色、饱和度和亮度自定义界面颜色，支持基色跟随题头图或跟随系统强调色
-- 额外引入新粗野主义风格配色
+- 基色配色：通过选取基色、饱和度和亮度自定义界面颜色，支持基色跟随题头图或系统强调色
+- 提供新粗野主义风格配色
 - 随机配色：每次启动思源，从主题的所有配色方案中随机选择
-- 高对比：在明亮模式下，让顶栏、停靠栏采用深色背景色
+- 高对比：在明亮模式下，让顶栏、停靠栏采用深色背景
 - 反转界面色：在暗黑模式下，让侧栏与正文区域的背景色反转
-#### 细腻多变的界面
+#### 随心定制的界面
 - 超级融合：将页签栏、面包屑、题头图和笔记正文无缝融合（源于Asri主题）
 - IDE风格：以线条划分界面区域（源于Asri主题）
 - 侧栏静音：突出编辑器区域，使正文、侧栏更具层次感
@@ -78,9 +80,9 @@ Neo主题是完全免费的，如果喜欢这个主题，欢迎在[GitHub](https
 ## 致谢
 制作Neo主题时，从以下项目汲取了大量灵感，感谢这些项目的制作者
 - [Asri](https://github.com/mustakshif/Asri)
-- [Cupertino](https://github.com/aaaaalexis/obsidian-cupertino)
-- [Border](https://github.com/akifyss/obsidian-border)
+- [Cupertino](https://github.com/svnaxis/obsidian-cupertino)
+- [Border](https://github.com/Akifyss/obsidian-border)
 - [Rem Craft](https://github.com/svchord/Rem-Craft)
 - [Savor](https://github.com/royc01/notion-theme)
-- [Baseline](https://github.com/aaaaalexis/obsidian-baseline)
-- [AnuPpuccin](https://github.com/anubisnekhet/AnuPpuccin)
+- [Baseline](https://github.com/svnaxis/obsidian-baseline)
+- [AnuPpuccin](https://github.com/AnuPpuccin/AnuPpuccin)

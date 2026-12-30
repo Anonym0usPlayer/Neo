@@ -1,17 +1,21 @@
-@use "../utils" as *;
-@use "../component" as *;
+@use "../utils";
+@use "../component";
 [data-frontend$="mobile"] .protyle-breadcrumb__icon {
     padding: 2px 6px;
 }
 [data-frontend$="mobile"] button.protyle-breadcrumb__toggle[data-type="mobile-menu"] > .protyle-breadcrumb__icon,
 [data-frontend$="mobile"] button.protyle-breadcrumb__toggle[data-type="review-info"] > .protyle-breadcrumb__icon {
-    @include button-translucent;
+    @include component.button-translucent;
     padding: 2px 6px;
     line-height: 16px;
 }
 #mobileTopBar {
+    background-color: var(--b3-theme-background);
+    .neo-frostedglass-luminous-on & {
+        z-index: 6;
+    }
     .toolbar__button {
-        @include icon;
+        @include utils.icon;
     }
 }
 #editor {
@@ -19,7 +23,4 @@
     & > .protyle-breadcrumb {
         background-color: var(--b3-theme-background);
     }
-}
-#mobileTopBar {
-    background-color: var(--b3-theme-background);
 }
