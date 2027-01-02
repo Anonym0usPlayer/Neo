@@ -5,13 +5,9 @@
 > Neo主题是完全免费的，如果喜欢这个主题，欢迎在[GitHub](https://github.com/QYLexpired/Neo)为我点亮小星星，也可以[请我喝杯咖啡](https://icnmjy02sv9g.feishu.cn/wiki/FekNwrtB7ia1WckYelRckwzZnig?from=from_copylink)
 ## 更新日志
 完整更新历史可查看[CHANGELOG](https://github.com/Anonym0usPlayer/Neo/blob/main/CHANGELOG.md)
-### <span style="font-family: neo;">1.8.12</span>
-- 全面适配思维导图样式
-- 修复侧栏标签列表缩进异常的问题
-- 优化部分纹理效果
-- 超级融合支持配置题头图效果
-- 优化Linux端窗口控制按钮
-- 移除繁体中文支持
+### <span style="font-family: neo;">2.0.0</span>
+- 引入液态玻璃材质
+- 为消息提示框引入粒子动效
 ## 说明
 - 主题的部分样式和功能无法仅通过 CSS 实现，因此集成了 [Neo+](https://github.com/QYLexpired/Neo-Plus) 扩展。点击思源顶栏的「外观模式」，Neo+ 设置的各项入口会直接追加在「明亮 / 暗黑 / 跟随系统」下方（不再套一层父菜单）；如果同时启用了独立的 Neo+ 插件，请停用其中一份，避免功能重复生效。
 - Neo 主题与集成的扩展均不会对文档数据进行任何修改，可随时启用或停用，不存在迁移负担
@@ -19,6 +15,7 @@
 ## 扩展设置与本地构建
 - `plugin/` 以 Git 子模块固定上游 [Neo-Plus](https://github.com/QYLexpired/Neo-Plus) 的版本；主题侧的兼容适配与菜单注入代码位于 `integration/`，不修改插件源码，因此主题和插件仍可分别同步上游。
 - 扩展配置以格式化 JSON 保存在工作空间的 `data/snippets/Neo-Plus.config.json`，可直接备份或手动编辑。首次读取时若该文件不存在，会自动迁移旧版 `data/storage/petal/Neo-Plus/config` 的配置，并保留旧文件作为备份。
+- 从 Neo+ 1.x 升级到 v2.0.0 时，旧配置中的 `frostedglass`、`frostedglass-luminous`、`frostedglass-scope` 会自动改名为 `glass`、`glass-luminous`、`glass-scope`；已存在的 v2 键优先，其他或未知设置保持不变，废弃键会从配置文件中移除。新的玻璃材质与变体默认使用 `frosted` 和 `light`。
 - 首次安装依赖与构建（需要 Node.js、npm 和 Git）：
   ```bash
   git submodule update --init --recursive
@@ -37,7 +34,7 @@
 #### 精致考究的设计
 - 采用OKLCH色彩空间构建色彩模型，实现灵活的配色扩展并兼顾文字可读性
 - 使用超椭圆平滑圆角
-- 全局使用毛玻璃效果，让界面通透且富有层次感
+- 全局使用玻璃材质，让界面通透且富有层次感
 - 引入溢出渐隐效果，让滚动内容在边缘自然淡出
 - 添加弹性缓动动效，让界面切换与操作反馈更自然
 #### 千变万化的配色
@@ -73,8 +70,8 @@
     - 该特性添加了部分模糊、折射效果，可能导致卡顿
 - 多列斜杠菜单
     - 存在分屏时，菜单可能会延伸到其他编辑器，导致遮挡区域的光标无法通过方向键移动到其他块
-- 毛玻璃
-    - 导致渲染压力增加，若感知卡顿需关闭或调整至轻量档位
+- 玻璃材质
+    - 导致渲染压力增加，若感知卡顿需关闭或调整至轻量档位，其中液态玻璃材质需谨慎开启
 - 流体光标
     - 光标拖尾动画会导致性能显著降低，需谨慎开启
 ## 致谢

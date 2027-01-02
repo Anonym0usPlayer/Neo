@@ -293,14 +293,27 @@ async function testFreshStartPersistence() {
 }
 
 async function testLegacyMigration() {
-  const legacyConfig = { frostedglass: true, 'element-link-style': 'icon' };
+  const legacyConfig = {
+    frostedglass: true,
+    'frostedglass-luminous': false,
+    'frostedglass-scope': 'global',
+    'element-link-style': 'icon',
+    'custom-unknown-setting': 'keep-me',
+  };
   const legacyText = JSON.stringify(legacyConfig);
   const files = new Map([[LEGACY_PATH, legacyText]]);
   const runtime = await bootRuntime(files);
   try {
     await waitFor(() => files.has(CONFIG_PATH), 'legacy petal config was not migrated to snippets');
     const migrated = parseConfig(files);
-    assert(JSON.stringify(migrated) === JSON.stringify(legacyConfig), 'migrated config differs from the legacy config');
+    assert(migrated.glass === true, 'v1 frostedglass=true was not migrated to glass');
+    assert(migrated['glass-luminous'] === false, 'v1 frostedglass-luminous was not migrated');
+    assert(migrated['glass-scope'] === 'global', 'v1 frostedglass-scope was not migrated');
+    assert(migrated['element-link-style'] === 'icon', 'unrelated v1 setting was lost during migration');
+    assert(migrated['custom-unknown-setting'] === 'keep-me', 'unrelated custom setting was lost during migration');
+    for (const legacyKey of ['frostedglass', 'frostedglass-luminous', 'frostedglass-scope']) {
+      assert(!(legacyKey in migrated), `deprecated config key ${legacyKey} was left in the v2 config`);
+    }
     assert(files.get(LEGACY_PATH) === legacyText, 'legacy config backup must not be modified');
     assert(
       runtime.requests.some(request => request.url === '/api/file/getFile' && request.path === LEGACY_PATH),
@@ -311,6 +324,13 @@ async function testLegacyMigration() {
       'legacy migration did not write the snippets config',
     );
     await waitFor(() => runtime.logs.length === 0, 'unexpected warning during migration');
+    await waitFor(
+      () => runtime.window.document.documentElement.classList.contains('neo-glass'),
+      'migrated glass=true was not applied by the v2 plugin',
+    );
+    const rootClasses = runtime.window.document.documentElement.classList;
+    assert(rootClasses.contains('neo-glass-scope-global'), 'migrated glass scope was not applied by the v2 plugin');
+    assert(!rootClasses.contains('neo-glass-luminous-on'), 'migrated glass-luminous=false was not applied');
 
     const dialog = await runtime.openElementDialog();
     assert(dialog.querySelector('#neo-element-link-style').value === 'icon', 'migrated setting was not applied to the dialog');
@@ -340,8 +360,46 @@ async function testLegacyMigration() {
   console.log('PASS legacy migration: petal config copied to snippets without modifying the backup, then restored after restart.');
 }
 
+async function testNewGlassKeysWin() {
+  // A mixed v1/v2 config can exist after a beta upgrade. New v2 keys must
+  // win while deprecated v1 keys are cleaned up and unknown settings remain.
+  const config = {
+    frostedglass: true,
+    'frostedglass-scope': 'global',
+    glass: false,
+    'glass-scope': 'light',
+    'custom-unknown-setting': 'keep-me',
+  };
+  const files = new Map([[CONFIG_PATH, JSON.stringify(config)]]);
+  const runtime = await bootRuntime(files);
+  try {
+    await waitFor(() => {
+      try {
+        const current = parseConfig(files);
+        return !('frostedglass' in current) && !('frostedglass-scope' in current);
+      } catch {
+        return false;
+      }
+    }, 'mixed v1/v2 config was not cleaned up');
+    const migrated = parseConfig(files);
+    assert(migrated.glass === false, 'new v2 glass key must override v1 frostedglass');
+    assert(migrated['glass-scope'] === 'light', 'new v2 glass-scope must override v1 frostedglass-scope');
+    assert(migrated['custom-unknown-setting'] === 'keep-me', 'unknown setting was lost during key cleanup');
+    await new Promise(resolve => runtime.window.setTimeout(resolve, 30));
+    assert(!runtime.window.document.documentElement.classList.contains('neo-glass'), 'glass=false should not enable glass');
+    assertNoErrors(runtime.logs);
+    runtime.window.destroyTheme();
+  } finally {
+    if (runtime.window.destroyTheme) runtime.window.destroyTheme();
+    runtime.window.close();
+  }
+  assertRequests(runtime.requests);
+  console.log('PASS v2 precedence: new glass keys override migrated v1 keys and unknown settings survive.');
+}
+
 (async () => {
   await testFreshStartPersistence();
   await testLegacyMigration();
+  await testNewGlassKeysWin();
   console.log('PASS: theme.js loaded; plugin initialized; native barmode menu received extension items directly; i18n applied; settings dialog opened and closed; persistence worked; cleanup restored native state.');
 })().catch(error => { console.error('SMOKE FAILED:', error); process.exit(1); });

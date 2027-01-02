@@ -46,6 +46,45 @@ function legacyDataPath(pluginName: string, key: string): string {
   return `/data/storage/petal/${pluginName}/${key}`;
 }
 
+const LEGACY_GLASS_CONFIG_KEYS = [
+  'frostedglass',
+  'frostedglass-luminous',
+  'frostedglass-scope',
+] as const;
+
+/**
+ * Neo+ v2 renamed the frosted-glass settings to the generalized glass
+ * settings. Keep old user configs effective when the integrated plugin is
+ * upgraded, without teaching upstream plugin code about this theme bridge.
+ */
+function migrateLegacyGlassConfig(key: string, value: unknown): { value: unknown; migrated: boolean } {
+  if (key !== 'config' || !value || typeof value !== 'object' || Array.isArray(value)) {
+    return { value, migrated: false };
+  }
+  const source = value as Record<string, unknown>;
+  if (!LEGACY_GLASS_CONFIG_KEYS.some(legacyKey => Object.prototype.hasOwnProperty.call(source, legacyKey))) {
+    return { value, migrated: false };
+  }
+
+  const migrated: Record<string, unknown> = { ...source };
+  const hasOwn = (target: Record<string, unknown>, targetKey: string) =>
+    Object.prototype.hasOwnProperty.call(target, targetKey);
+  if (!hasOwn(migrated, 'glass') && typeof source.frostedglass === 'boolean') {
+    migrated.glass = source.frostedglass;
+  }
+  if (!hasOwn(migrated, 'glass-luminous') && typeof source['frostedglass-luminous'] === 'boolean') {
+    migrated['glass-luminous'] = source['frostedglass-luminous'];
+  }
+  if (
+    !hasOwn(migrated, 'glass-scope')
+    && (source['frostedglass-scope'] === 'light' || source['frostedglass-scope'] === 'global')
+  ) {
+    migrated['glass-scope'] = source['frostedglass-scope'];
+  }
+  for (const legacyKey of LEGACY_GLASS_CONFIG_KEYS) delete migrated[legacyKey];
+  return { value: migrated, migrated: true };
+}
+
 async function readJsonFile(path: string): Promise<{ found: boolean; value: unknown }> {
   const response = await fetch('/api/file/getFile', {
     method: 'POST',
@@ -375,7 +414,18 @@ export class Plugin {
 
   async loadData<T = any>(key: string): Promise<T | null> {
     const current = await readJsonFile(snippetDataPath(this.name, key));
-    if (current.found) return current.value as T;
+    if (current.found) {
+      const upgraded = migrateLegacyGlassConfig(key, current.value);
+      if (upgraded.migrated) {
+        try {
+          await this.writeDataValue(key, upgraded.value);
+          console.info(`[Neo+] Migrated legacy glass settings in "${key}" (${snippetDataPath(this.name, key)})`);
+        } catch (error) {
+          console.warn(`[Neo+] Failed to persist legacy glass migration for "${key}"; using migrated settings in memory:`, error);
+        }
+      }
+      return upgraded.value as T;
+    }
 
     let legacy: { found: boolean; value: unknown } = { found: false, value: null };
     try {
@@ -384,15 +434,16 @@ export class Plugin {
       console.warn(`[Neo+] Failed to read legacy data "${key}"; continuing with defaults:`, error);
     }
     if (legacy.found) {
+      const upgradedLegacy = migrateLegacyGlassConfig(key, legacy.value);
       try {
-        await this.writeDataValue(key, legacy.value);
+        await this.writeDataValue(key, upgradedLegacy.value);
         console.info(`[Neo+] Migrated "${key}" from the legacy petal store to ${snippetDataPath(this.name, key)}`);
       } catch (error) {
         // The legacy value is still returned, so a failed migration never
         // loses the user's settings; the next load will retry the copy.
         console.warn(`[Neo+] Failed to migrate legacy data "${key}"; keeping the legacy copy:`, error);
       }
-      return legacy.value as T;
+      return upgradedLegacy.value as T;
     }
 
     // Mirror Savor: create a clean, editable JSON file on first use. The write

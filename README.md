@@ -5,13 +5,9 @@
 > Neo is completely free. If you enjoy it, you’re welcome to give it a star on [GitHub](https://github.com/QYLexpired/Neo) or [buy me a coffee](https://icnmjy02sv9g.feishu.cn/wiki/FekNwrtB7ia1WckYelRckwzZnig?from=from_copylink).
 ## <span style="font-family: neo;">Changelog</span>
 See the [CHANGELOG](https://github.com/Anonym0usPlayer/Neo/blob/main/CHANGELOG.md) for the full update history.
-### <span style="font-family: neo;">1.8.12</span>
-- Added full styling support for mind maps
-- Fixed incorrect indentation in the sidebar’s tag list
-- Refined several textures
-- Added options to customize banner effects in Super Fusion
-- Improved the window controls on Linux
-- Removed support for Traditional Chinese
+### <span style="font-family: neo;">2.0.0</span>
+- Added Liquid Glass as a material option
+- Added particle effects to snackbars
 ## <span style="font-family: neo;">Notes</span>
 - [Neo+](https://github.com/QYLexpired/Neo-Plus) extension settings cover features that cannot be implemented with CSS alone. Open the appearance-mode menu in SiYuan's top bar; the Neo+ settings are appended directly below the built-in light/dark/system options, without an extra parent menu. If the standalone Neo+ plugin is also enabled, disable one copy to avoid applying the same features twice.
 - Neither the Neo theme nor the integrated extension modifies document data. You can enable or disable them at any time without any migration.
@@ -19,6 +15,7 @@ See the [CHANGELOG](https://github.com/Anonym0usPlayer/Neo/blob/main/CHANGELOG.m
 ## Extension Settings and Local Builds
 - `plugin/` is a Git submodule pinned to upstream [Neo-Plus](https://github.com/QYLexpired/Neo-Plus), while the theme-side adapter and menu injection live in `integration/`. Plugin source files are left untouched, so both repositories can continue to follow their own upstream branches.
 - Extension settings are stored as formatted JSON in the workspace at `data/snippets/Neo-Plus.config.json`, where you can back them up or edit them by hand. On first read, if this file is missing, the legacy `data/storage/petal/Neo-Plus/config` is migrated automatically and kept as a backup.
+- Upgrading Neo+ 1.x configs to v2.0.0 automatically renames `frostedglass`, `frostedglass-luminous`, and `frostedglass-scope` to `glass`, `glass-luminous`, and `glass-scope`. Existing v2 keys take precedence, unrelated or unknown settings are preserved, and the deprecated keys are removed. New glass material and variant settings default to `frosted` and `light`.
 - First-time dependency setup and build (requires Node.js, npm, and Git):
   ```bash
   git submodule update --init --recursive
@@ -37,7 +34,7 @@ See the [CHANGELOG](https://github.com/Anonym0usPlayer/Neo/blob/main/CHANGELOG.m
 #### <span style="font-family: neo;">Refined Design</span>
 - Uses the OKLCH color space to support flexible palettes while keeping text readable
 - Smooth, rounded corners follow the curve of a superellipse
-- Frosted glass adds translucency and depth across the interface
+- Glass adds translucency and depth across the interface
 - Overflow fades soften the edges of scrollable content
 - Spring animations give transitions and interaction feedback a more natural feel
 #### <span style="font-family: neo;">A World of Color</span>
@@ -73,8 +70,8 @@ Some features change SiYuan’s default styling extensively, which leads to comp
     - Its blur and refraction effects may cause lag
 - Multicolumn Slash Menu
     - In split view, the menu may extend over another editor, preventing the caret in the covered area from moving to other blocks with the arrow keys
-- Frosted Glass
-    - Increases rendering load. If you notice lag, turn it off or switch to Lightweight mode
+- Glass Material
+    - Glass effects increase rendering load. Enable Liquid Glass with particular care. If you notice lag, turn off glass effects or switch to Lightweight mode
 - Fluid Cursor
     - The cursor trail can significantly slow down the interface. Enable it with care
 ## <span style="font-family: neo;">Acknowledgements</span>

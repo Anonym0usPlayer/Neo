@@ -22,6 +22,7 @@ try {
     minify: true,
     charset: 'utf8',
     legalComments: 'none',
+    loader: { '.svg': 'dataurl' },
     plugins: [
       {
         name: 'siyuan-runtime-shim',
